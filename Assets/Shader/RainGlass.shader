@@ -13,6 +13,7 @@ Shader "PatiFX/RainGlass"
         _Distort ("Refraction", Range(0, 0.1)) = 0.03
         _StreakSpeed ("Streak Speed", Float) = 0.25
         _Grime ("Grime", Range(0, 1)) = 0.3
+        _FlashSpec ("Drop Flash Highlight", Range(0, 1)) = 0.15
     }
 
     SubShader
@@ -34,7 +35,7 @@ Shader "PatiFX/RainGlass"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Tint;
-                half _Darken, _Aspect, _DropScale, _Distort, _StreakSpeed, _Grime;
+                half _Darken, _Aspect, _DropScale, _Distort, _StreakSpeed, _Grime, _FlashSpec;
             CBUFFER_END
             float _StormFlash;   // global, set by LightningStorm.cs
 
@@ -111,7 +112,7 @@ Shader "PatiFX/RainGlass"
                 col *= 1.0 - grime * _Grime;
 
                 float wet = saturate(d.z + s.z);
-                col += wet * (0.015 + _StormFlash * half3(0.5, 0.6, 1.0));
+                col += wet * (0.01 + _StormFlash * _FlashSpec * half3(0.5, 0.6, 1.0));
 
                 col = MixFog(col, i.fogFactor);
                 return half4(col, 1);
